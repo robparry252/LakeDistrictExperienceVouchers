@@ -3,42 +3,180 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lake District Virgin Experience Days Vouchers</title>
+    <title>Lake District Virgin Experience Days - Discounted Gift Vouchers</title>
     <style>
-        /* Paste the CSS styles for your tile cards here */
-        body { margin:0; font-family: Arial, sans-serif; background:#f4f4f4; }
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: white;
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
         .cards-container {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 20px;
-            padding: 20px;
-            max-width: 1400px;
+            gap: 24px;
+            padding: 40px 20px;
+            max-width: 1600px;
             margin: 0 auto;
         }
-        .card { /* your existing card styles */ }
-        /* Add any other CSS you already use */
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card h3 {
+            font-size: 1.35rem;
+            margin-bottom: 12px;
+            color: #1e40af;
+        }
+
+        .card p {
+            font-size: 1rem;
+            color: #555;
+            margin-bottom: 16px;
+        }
+
+        .price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #16a34a;
+            margin-bottom: 8px;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #3b82f6;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 2.2rem; }
+            .cards-container { padding: 20px 15px; gap: 18px; }
+        }
     </style>
 </head>
 <body>
 
-    <div class="cards-container" id="cards"></div>
+    <header>
+        <h1>Lake District Virgin Experience Days</h1>
+        <p>Discounted Gift Vouchers & Special Offers – Perfect for gifts or treats in the Lake District</p>
+    </header>
+
+    <div class="cards-container" id="cards-container">
+        <!-- Cards will be inserted here by JavaScript -->
+    </div>
+
+    <footer>
+        <p>© 2026 Lake District Offers • All vouchers subject to availability and terms</p>
+    </footer>
 
     <script>
-        // Paste the exact JavaScript you already use in the Blogger post here
-        // (the part that does fetch("https://raw.githubusercontent.com/...") and builds the cards)
-        
-        // Example skeleton (you just replace the fetch URL and rendering code):
-        fetch('https://raw.githubusercontent.com/YOUR-USERNAME/YOUR-REPO/main/your-data-file.json')
-            .then(response => response.json())
+        // ==================== REPLACE THIS FETCH URL WITH YOUR REAL ONE ====================
+        const dataUrl = 'https://raw.githubusercontent.com/robparry252/VirginExperienceDays/refs/heads/main/Virgin.csv';
+
+        fetch(dataUrl)
+            .then(response => {
+                if (!response.ok) throw new Error('Network response was not ok');
+                return response.json();
+            })
             .then(data => {
-                const container = document.getElementById('cards');
+                const container = document.getElementById('cards-container');
+                container.innerHTML = ''; // Clear any loading placeholder if you add one
+
                 data.forEach(item => {
+                    // ==================== CUSTOMIZE THIS CARD HTML TO MATCH YOUR EXISTING DESIGN ====================
                     const cardHTML = `
                         <div class="card">
-                            <!-- your existing card HTML structure -->
-                        </div>`;
+                            ${item.image ? `<img src="${item.image}" alt="${item.title}">` : ''}
+                            <div class="card-content">
+                                <h3>${item.title || 'Experience Title'}</h3>
+                                <p>${item.description || 'Short description of the experience.'}</p>
+                                ${item.originalPrice ? `<span class="original-price">£${item.originalPrice}</span>` : ''}
+                                <div class="price">From £${item.price}</div>
+                                <a href="${item.link || '#'}" target="_blank" class="btn">View Offer & Buy</a>
+                            </div>
+                        </div>
+                    `;
                     container.innerHTML += cardHTML;
                 });
+            })
+            .catch(error => {
+                console.error('Error loading data:', error);
+                document.getElementById('cards-container').innerHTML = 
+                    `<p style="text-align:center; grid-column:1/-1; color:red; padding:40px;">
+                        Sorry, we couldn't load the offers right now. Please try again later.
+                    </p>`;
             });
     </script>
 </body>
