@@ -141,43 +141,68 @@
         <p>© 2026 Lake District Offers • All vouchers subject to availability and terms</p>
     </footer>
 
-    <script>
-        // ==================== REPLACE THIS FETCH URL WITH YOUR REAL ONE ====================
-        const dataUrl = 'https://raw.githubusercontent.com/robparry252/VirginExperienceDays/refs/heads/main/Virgin.csv';
+<script>
+    // ==================== CHANGE THIS TO YOUR REAL RAW CSV URL ====================
+    const dataUrl = "https://raw.githubusercontent.com/robparry252/VirginExperienceDays/refs/heads/main/Virgin.csv";
 
-        fetch(dataUrl)
-            .then(response => {
-                if (!response.ok) throw new Error('Network response was not ok');
-                return response.json();
-            })
-            .then(data => {
-                const container = document.getElementById('cards-container');
-                container.innerHTML = ''; // Clear any loading placeholder if you add one
+    fetch(dataUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            return response.text();        // <-- Important: use .text() for CSV
+        })
+        .then(csvText => {
+            const data = parseCSV(csvText);   // Parse the CSV into array of objects
+            const container = document.getElementById("cards-container");
+            container.innerHTML = "";
 
-                data.forEach(item => {
-                    // ==================== CUSTOMIZE THIS CARD HTML TO MATCH YOUR EXISTING DESIGN ====================
-                    const cardHTML = `
-                        <div class="card">
-                            ${item.image ? `<img src="${item.image}" alt="${item.title}">` : ''}
-                            <div class="card-content">
-                                <h3>${item.title || 'Experience Title'}</h3>
-                                <p>${item.description || 'Short description of the experience.'}</p>
-                                ${item.originalPrice ? `<span class="original-price">£${item.originalPrice}</span>` : ''}
-                                <div class="price">From £${item.price}</div>
-                                <a href="${item.link || '#'}" target="_blank" class="btn">View Offer & Buy</a>
-                            </div>
+            if (!data || data.length === 0) {
+                container.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: orange; padding: 40px;">No offers found in the CSV file.</p>`;
+                return;
+            }
+
+            data.forEach(item => {
+                const cardHTML = `
+                    <div class="card">
+                        ${item.image ? `<img src="${item.image}" alt="${item.title || ''}">` : ''}
+                        <div class="card-content">
+                            <h3>${item.title || 'Experience Day'}</h3>
+                            <p>${item.description || 'Short description of the experience.'}</p>
+                            ${item.originalPrice ? `<span class="original-price">£${item.originalPrice}</span>` : ''}
+                            <div class="price">From £${item.price || '0'}</div>
+                            <a href="${item.link || '#'}" target="_blank" class="btn">View Offer &amp; Buy</a>
                         </div>
-                    `;
-                    container.innerHTML += cardHTML;
-                });
-            })
-            .catch(error => {
-                console.error('Error loading data:', error);
-                document.getElementById('cards-container').innerHTML = 
-                    `<p style="text-align:center; grid-column:1/-1; color:red; padding:40px;">
-                        Sorry, we couldn't load the offers right now. Please try again later.
-                    </p>`;
+                    </div>
+                `;
+                container.innerHTML += cardHTML;
             });
-    </script>
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            document.getElementById("cards-container").innerHTML = `
+                <p style="grid-column: 1 / -1; text-align: center; color: #d32f2f; padding: 60px 20px; font-size: 1.2rem;">
+                    Failed to load offers from CSV.<br>
+                    <small>Error: ${error.message}</small>
+                </p>`;
+        });
+
+    // Simple CSV parser (handles basic cases with headers)
+    function parseCSV(csvText) {
+        const lines = csvText.trim().split('\n');
+        if (lines.length < 1) return [];
+
+        const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+
+        return lines.slice(1).map(line => {
+            const values = line.split(',').map(v => v.trim().replace(/"/g, ''));
+            const obj = {};
+            headers.forEach((header, index) => {
+                obj[header] = values[index] || '';
+            });
+            return obj;
+        });
+    }
+</script>
 </body>
 </html>
