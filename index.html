@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lake District Virgin Experience Days Vouchers</title>
+    <style>
+        /* Paste the CSS styles for your tile cards here */
+        body { margin:0; font-family: Arial, sans-serif; background:#f4f4f4; }
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card { /* your existing card styles */ }
+        /* Add any other CSS you already use */
+    </style>
+</head>
+<body>
+
+    <div class="cards-container" id="cards"></div>
+
+    <script>
+        // Paste the exact JavaScript you already use in the Blogger post here
+        // (the part that does fetch("https://raw.githubusercontent.com/...") and builds the cards)
+        
+        // Example skeleton (you just replace the fetch URL and rendering code):
+        fetch('https://raw.githubusercontent.com/YOUR-USERNAME/YOUR-REPO/main/your-data-file.json')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('cards');
+                data.forEach(item => {
+                    const cardHTML = `
+                        <div class="card">
+                            <!-- your existing card HTML structure -->
+                        </div>`;
+                    container.innerHTML += cardHTML;
+                });
+            });
+    </script>
+</body>
+</html>
